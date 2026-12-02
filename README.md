@@ -14,6 +14,15 @@ unit-2/
 - One self-contained `.html` file per iframe, with styles and scripts inline. Name it for what it does, in lowercase with hyphens: `nearest-neighbors-demo.html`, not `index (1).html`.
 - Images go in the unit's `images/` folder.
 
+## Files
+
+| File | Unit | Section and level | What it is | Height |
+| --- | --- | --- | --- | --- |
+| `unit-1/projectreview.html` | 1 | Project section | Unit 1 project review | |
+| `unit-2/data-makes-ai-everyday-examples.html` | 2: Data Makes AI | Section 1, Level 5 (What is Data Makes AI?) | Carousel of four everyday examples of AI that sorts and predicts | 420px |
+
+Add a row for each new iframe, so it's clear where each one is embedded before anything is renamed or moved.
+
 ## Addresses
 
 Each file is live at:
