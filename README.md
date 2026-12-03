@@ -20,6 +20,7 @@ unit-2/
 | --- | --- | --- | --- | --- |
 | `unit-1/projectreview.html` | 1 | Project section | Unit 1 project review | |
 | `unit-2/data-makes-ai-everyday-examples.html` | 2: Data Makes AI | Section 1, Level 5 (What is Data Makes AI?) | Carousel of four everyday examples of AI that sorts and predicts | 420px |
+| `unit-2/data-makes-ai-key-terms.html` | 2: Data Makes AI | Section 1, Level 8 (Vocabulary) | Word-and-definition flashcards for the seven key terms, modeled on the Lesson 16 widget | 510px |
 
 Add a row for each new iframe, so it's clear where each one is embedded before anything is renamed or moved.
 

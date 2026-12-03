@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Data Makes AI Key Terms Flashcards</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  /* Modeled on the Lesson 16 Vocabulary Flashcards widget (codeai-default theme). */
+  :root {
+    --bg: #E4E2F8;
+    --card-face: #FFFFFF;
+    --text: #000000;
+    --accent: #4C42CF;
+    --accent-hover: #3A31A8;
+    --accent-text: #FFFFFF;
+    --frame-word: #0099F3;
+    --frame-definition: #003F25;
+    --label-text-word: #000000;
+    --label-text-definition: #FFFFFF;
+    --font: 'Geist', system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --radius: 16px;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+  body { margin: 0; background: transparent; color: var(--text); font-family: var(--font); font-size: 16px; line-height: 1.4; }
+
+  .shell { background: var(--bg); border-radius: 10px; padding: 16px; }
+  .visually-hidden { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+  .btn:focus-visible, .card:focus-visible { outline: 3px solid var(--text); outline-offset: 3px; }
+
+  /* Flashcards layout */
+  .app { display: grid; grid-template-columns: minmax(0, 1fr) 170px; column-gap: 20px; align-items: start; max-width: 820px; margin: 0 auto; }
+  @media (max-width: 599px) { .app { grid-template-columns: minmax(0, 1fr); } }
+  .app-column { display: flex; flex-direction: column; min-width: 0; }
+
+  .btn:focus, .card:focus { outline: none; }
+  .check-icon { display: none; width: 1em; height: 1em; }
+  .btn-toggle[aria-pressed="true"] .check-icon { display: block; }
+
+  .stage { container-type: inline-size; width: 100%; max-width: 560px; margin-inline: auto; }
+  .card { position: relative; width: 100%; border-radius: var(--radius); perspective: 1400px; cursor: pointer; }
+  .card-inner { display: grid; height: clamp(200px, 56cqw, 300px); transform-style: preserve-3d; transition: transform 0.5s ease; }
+  .card.is-flipped .card-inner { transform: rotateY(180deg); }
+  .card.no-animation .card-inner { transition: none; }
+  .card-face {
+    --frame: var(--frame-word); --label-text: var(--label-text-word);
+    position: relative; grid-area: 1 / 1; display: flex; flex-direction: column; min-width: 0;
+    padding: 2.75rem 1.25rem 0.75rem; border: 8px solid var(--frame); border-radius: var(--radius);
+    background: var(--card-face); color: var(--text); -webkit-backface-visibility: hidden; backface-visibility: hidden;
+  }
+  .card-back { transform: rotateY(180deg); }
+  .card-face[data-kind="definition"] { --frame: var(--frame-definition); --label-text: var(--label-text-definition); }
+  .card-label {
+    position: absolute; top: 0; left: 0; padding: 0.3rem 0.9rem 0.4rem; border-bottom-right-radius: 10px;
+    background: var(--frame); color: var(--label-text); font-size: 14px; font-weight: 700; letter-spacing: 0.08em; line-height: 1.2;
+  }
+  .card-content { display: flex; flex: 1 1 auto; flex-direction: column; justify-content: center; align-items: center; gap: 0.5rem; min-height: 0; text-align: center; }
+  .content-word { margin: 0; font-size: clamp(1.75rem, 7cqw, 2.75rem); font-weight: 700; line-height: 1.1; overflow-wrap: anywhere; }
+  .content-text { margin: 0; max-width: 36ch; font-size: clamp(1rem, 3.4cqw, 1.25rem); line-height: 1.4; }
+  .card-hint { margin: 0.75rem 0 0; font-size: 14px; font-weight: 600; text-align: center; }
+
+  .message {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.75rem;
+    min-height: clamp(200px, 56cqw, 300px); padding: 1.25rem; border: 3px dashed var(--text); border-radius: var(--radius);
+    background: var(--card-face); text-align: center;
+  }
+  .message:focus { outline: none; }
+  .message:focus-visible { outline: 3px solid var(--text); outline-offset: 3px; }
+  .message-text { margin: 0; font-size: 1.25rem; font-weight: 700; }
+  .message-detail { margin: 0; }
+  .message-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+
+  .controls { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 14px auto 0; max-width: 560px; padding: 0; border: 0; min-width: 0; }
+  .btn {
+    display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+    min-width: 88px; min-height: 48px; padding: 4px 18px; border: 3px solid var(--accent); border-radius: 12px;
+    background: var(--accent); color: var(--accent-text); font: inherit; font-weight: 700; line-height: 1.2; cursor: pointer;
+  }
+  .btn:hover:not(:disabled) { background: var(--accent-hover); border-color: var(--accent-hover); }
+  .btn-flip { min-width: 112px; }
+  .btn-secondary { min-width: 0; min-height: 44px; padding-inline: 12px; font-size: 15px; border-color: var(--text); background: var(--card-face); color: var(--text); }
+  .btn-secondary:hover:not(:disabled) { background: var(--bg); border-color: var(--text); }
+  .btn-toggle[aria-pressed="true"], .btn-toggle[aria-pressed="true"]:hover { border-color: var(--accent); background: var(--accent); color: var(--accent-text); }
+  .btn:disabled { cursor: not-allowed; opacity: 0.45; }
+  .btn-label { display: inline-flex; align-items: center; gap: 6px; }
+  .btn-key { font-size: 12px; font-weight: 500; }
+
+  .status { margin-top: 14px; text-align: center; }
+  .counter { margin: 0; font-weight: 600; }
+
+  .word-bank-title { margin: 0; font-size: 17px; line-height: 1.2; }
+  .word-bank-summary { margin: 2px 0 8px; font-size: 14px; font-weight: 600; }
+  .word-bank-list { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; margin: 0; padding: 6px; list-style: none; }
+  @media (max-width: 599px) { .word-bank { margin-top: 18px; } .word-bank-list { flex-direction: row; flex-wrap: wrap; } }
+  .bank-word {
+    display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 4px 10px;
+    border: 2px solid var(--text); border-radius: 8px; background: var(--card-face); box-shadow: 3px 3px 0 var(--text);
+    font-size: 15px; font-weight: 700; line-height: 1.2;
+  }
+  .bank-word.is-seen { border-style: dashed; background: var(--bg); box-shadow: none; }
+  .bank-word.is-known { border-style: solid; border-color: var(--accent); background: var(--card-face); box-shadow: 3px 3px 0 var(--accent); }
+  .bank-word.is-current { outline: 3px solid var(--frame-word); outline-offset: 3px; }
+  .bank-star { flex: none; width: 18px; height: 18px; fill: var(--accent); }
+
+
+  @media (prefers-reduced-motion: reduce) { .card-inner { transition: none; } }
+</style>
+</head>
+<body>
+<div class="shell">
+  <h1 class="visually-hidden">Data Makes AI key terms</h1>
+
+    <section aria-label="Key terms flashcards">
+    <div class="app">
+      <div class="app-column">
+        <div class="stage">
+          <div class="card" id="card" tabindex="0" role="button" aria-describedby="card-hint-sr">
+            <div class="card-inner">
+              <section class="card-face card-front" id="card-front">
+                <span class="card-label"></span>
+                <div class="card-content"></div>
+                <p class="card-hint" aria-hidden="true">Click or press Space to flip</p>
+              </section>
+              <section class="card-face card-back" id="card-back" aria-hidden="true">
+                <span class="card-label"></span>
+                <div class="card-content"></div>
+              </section>
+            </div>
+          </div>
+          <p class="visually-hidden" id="card-hint-sr">Press Space to flip the card.</p>
+
+          <div class="message" id="message" tabindex="-1" hidden>
+            <p class="message-text" id="message-text"></p>
+            <p class="message-detail" id="message-detail"></p>
+            <div class="message-actions">
+              <button type="button" class="btn" id="finish-review" hidden><span class="btn-label"></span></button>
+              <button type="button" class="btn btn-secondary" id="finish-restart"><span class="btn-label">Start over</span></button>
+            </div>
+          </div>
+        </div>
+
+        <div class="controls">
+          <button type="button" class="btn" id="btn-back"><span class="btn-label">Back</span><span class="btn-key">Left</span></button>
+          <button type="button" class="btn btn-flip" id="btn-flip"><span class="btn-label">Flip</span><span class="btn-key">Space</span></button>
+          <button type="button" class="btn" id="btn-next"><span class="btn-label">Next</span><span class="btn-key">Right</span></button>
+        </div>
+
+        <fieldset class="controls">
+          <legend class="visually-hidden">Card options</legend>
+          <button type="button" class="btn btn-secondary" id="btn-shuffle"><span class="btn-label">Shuffle</span><span class="btn-key">S</span></button>
+          <button type="button" class="btn btn-secondary" id="btn-direction"><span class="btn-label">Start from definition</span><span class="btn-key">F</span></button>
+          <button type="button" class="btn btn-secondary btn-toggle" id="btn-known" aria-pressed="false">
+            <span class="btn-label">
+              <svg class="check-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M2.5 8.5l3.5 3.5 7.5-8" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <span>Got it</span>
+            </span><span class="btn-key">K</span>
+          </button>
+          <button type="button" class="btn btn-secondary" id="btn-restart"><span class="btn-label">Start over</span><span class="btn-key">R</span></button>
+        </fieldset>
+
+        <div class="status">
+          <p class="counter" id="counter"></p>
+          <p class="visually-hidden" id="sr-status" aria-live="polite"></p>
+        </div>
+      </div>
+
+      <aside class="word-bank" aria-labelledby="word-bank-title">
+        <h2 class="word-bank-title" id="word-bank-title">Word bank</h2>
+        <p class="word-bank-summary" id="word-bank-summary"></p>
+        <ul class="word-bank-list" id="word-bank-list"></ul>
+      </aside>
+    </div>
+  </section>
+
+</div>
+
+<script>
+  // ---------- Key terms: edit words and definitions here ----------
+  const TERMS = [
+    { word: "feature", definition: "A characteristic you can observe about something." },
+    { word: "decision tree", definition: "A series of questions about features. Each answer leads to another question or a prediction." },
+    { word: "label", definition: "The category that a system predicts based on its features." },
+    { word: "prediction", definition: "The best guess based on the data available." },
+    { word: "record", definition: "One entry in a dataset that holds the features and label for one item." },
+    { word: "training data", definition: "The set or collection of data used to train an AI model to recognize patterns or make predictions." },
+    { word: "tracing", definition: "Following a prediction backward, through the tree’s questions, to the training data that produced it." }
+  ];
+
+  const $ = (id) => document.getElementById(id);
+  const card = $('card'), front = $('card-front'), back = $('card-back');
+  const message = $('message'), srStatus = $('sr-status');
+  const LABELS = { word: 'WORD', definition: 'DEFINITION' };
+
+  let order = TERMS.map((_, i) => i);
+  let pos = 0, flipped = false, defFirst = false, finished = false;
+  const seen = new Set(), known = new Set();
+
+  function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+  function fillFace(face, kind, text) {
+    face.dataset.kind = kind;
+    face.querySelector('.card-label').textContent = LABELS[kind];
+    const c = face.querySelector('.card-content'); c.innerHTML = '';
+    const el = document.createElement('p');
+    el.className = kind === 'word' ? 'content-word' : 'content-text';
+    el.textContent = text; c.appendChild(el);
+  }
+  function sides() { const t = TERMS[order[pos]]; const w = ['word', t.word], d = ['definition', t.definition]; return defFirst ? [d, w] : [w, d]; }
+  function faceText(f) { return `${LABELS[f[0]]}: ${f[1]}`; }
+
+  function render(announce) {
+    const [f, b] = sides(), i = order[pos];
+    card.classList.add('no-animation'); card.classList.toggle('is-flipped', flipped);
+    fillFace(front, f[0], f[1]); fillFace(back, b[0], b[1]);
+    void card.offsetWidth; card.classList.remove('no-animation');
+    front.setAttribute('aria-hidden', flipped ? 'true' : 'false');
+    back.setAttribute('aria-hidden', flipped ? 'false' : 'true');
+    card.setAttribute('aria-label', `Card ${pos + 1} of ${order.length}. ${faceText(flipped ? b : f)}`);
+    seen.add(i);
+    $('btn-known').setAttribute('aria-pressed', known.has(i) ? 'true' : 'false');
+    $('btn-back').disabled = pos === 0;
+    $('counter').textContent = `Card ${pos + 1} of ${order.length}`;
+    if (announce) srStatus.textContent = `Card ${pos + 1} of ${order.length}. ${faceText(f)}`;
+    renderBank(i);
+  }
+
+  function renderBank(current) {
+    const list = $('word-bank-list'); list.innerHTML = '';
+    TERMS.forEach((t, i) => {
+      const li = document.createElement('li');
+      li.className = 'bank-word' + (known.has(i) ? ' is-known' : seen.has(i) ? ' is-seen' : '') + (i === current && !finished ? ' is-current' : '');
+      if (known.has(i)) li.innerHTML = '<svg class="bank-star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3 6.9 7.5.7-5.7 5 1.7 7.4L12 18.3 5.5 22l1.7-7.4-5.7-5 7.5-.7z"/></svg>';
+      li.appendChild(document.createTextNode(t.word));
+      li.setAttribute('aria-label', `${t.word}, ${known.has(i) ? 'got it' : seen.has(i) ? 'seen' : 'not seen yet'}`);
+      list.appendChild(li);
+    });
+    $('word-bank-summary').textContent = `${seen.size} of ${TERMS.length} seen · ${known.size} got it`;
+  }
+
+  function setControls(on) { ['btn-flip','btn-next','btn-shuffle','btn-direction','btn-known'].forEach(id => $(id).disabled = !on); $('btn-back').disabled = !on || pos === 0; }
+  function showCards() { finished = false; message.hidden = true; card.hidden = false; setControls(true); }
+
+  function finish() {
+    finished = true; card.hidden = true; message.hidden = false; setControls(false); $('btn-back').disabled = false;
+    $('message-text').textContent = `You've gone through all ${order.length} cards.`;
+    const left = order.filter(i => !known.has(i));
+    $('message-detail').textContent = left.length ? `You marked ${order.length - left.length} of ${order.length} as "Got it."` : 'You marked every card "Got it."';
+    const rv = $('finish-review');
+    if (left.length && left.length < order.length) { rv.hidden = false; rv.querySelector('.btn-label').textContent = `Review the ${left.length} still to learn`; }
+    else rv.hidden = true;
+    $('counter').textContent = ''; renderBank(-1);
+    srStatus.textContent = $('message-text').textContent + ' ' + $('message-detail').textContent;
+    message.focus();
+  }
+
+  function flip() {
+    if (finished) return; flipped = !flipped; card.classList.toggle('is-flipped', flipped);
+    front.setAttribute('aria-hidden', flipped ? 'true' : 'false'); back.setAttribute('aria-hidden', flipped ? 'false' : 'true');
+    const t = faceText(sides()[flipped ? 1 : 0]);
+    card.setAttribute('aria-label', `Card ${pos + 1} of ${order.length}. ${t}`); srStatus.textContent = t;
+  }
+  function next() { if (finished) return; if (pos < order.length - 1) { pos++; flipped = false; render(true); } else finish(); }
+  function prev() { if (finished) { showCards(); flipped = false; render(true); card.focus(); return; } if (pos > 0) { pos--; flipped = false; render(true); } }
+  function restart(subset) { order = subset ? subset.slice() : TERMS.map((_, i) => i); pos = 0; flipped = false; showCards(); render(true); card.focus(); }
+  function doShuffle() { if (finished) return; shuffle(order); pos = 0; flipped = false; render(false); srStatus.textContent = 'Cards shuffled. ' + srStatus.textContent; }
+  function toggleDirection() {
+    if (finished) return; defFirst = !defFirst; flipped = false;
+    $('btn-direction').querySelector('.btn-label').textContent = defFirst ? 'Start from word' : 'Start from definition';
+    render(true);
+  }
+  function toggleKnown() {
+    if (finished) return; const i = order[pos]; known.has(i) ? known.delete(i) : known.add(i);
+    $('btn-known').setAttribute('aria-pressed', known.has(i) ? 'true' : 'false'); renderBank(i);
+    srStatus.textContent = known.has(i) ? `Marked ${TERMS[i].word} as got it.` : `Unmarked ${TERMS[i].word}.`;
+  }
+
+  card.addEventListener('click', flip);
+  $('btn-flip').addEventListener('click', flip);
+  $('btn-next').addEventListener('click', next);
+  $('btn-back').addEventListener('click', prev);
+  $('btn-shuffle').addEventListener('click', doShuffle);
+  $('btn-direction').addEventListener('click', toggleDirection);
+  $('btn-known').addEventListener('click', toggleKnown);
+  $('btn-restart').addEventListener('click', () => restart());
+  $('finish-restart').addEventListener('click', () => restart());
+  $('finish-review').addEventListener('click', () => restart(TERMS.map((_, i) => i).filter(i => !known.has(i))));
+
+  document.addEventListener('keydown', (e) => {
+    if (e.altKey || e.ctrlKey || e.metaKey) return;
+    const k = e.key;
+    if (k === ' ' && (e.target === card || e.target === document.body)) { e.preventDefault(); flip(); return; }
+    if (k === ' ' || k === 'Enter') return;
+    const map = { ArrowRight: next, ArrowLeft: prev, s: doShuffle, S: doShuffle, f: toggleDirection, F: toggleDirection, k: toggleKnown, K: toggleKnown, r: () => restart(), R: () => restart() };
+    if (map[k]) { e.preventDefault(); map[k](); }
+  });
+
+  render(false);
+</script>
+</body>
+</html>
