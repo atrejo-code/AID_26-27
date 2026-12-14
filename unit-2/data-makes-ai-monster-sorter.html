@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Monster Sorter</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: transparent; }
+  body { font-family: 'Geist', system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 16px; line-height: 24px; color: #121212; padding: 8px; }
+  .visually-hidden { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+  button, select { font: inherit; color: inherit; }
+  button:focus-visible, select:focus-visible { outline: none; box-shadow: 0 0 0 2px #FFFFFF, 0 0 0 4px #4C42CF; }
+
+  .wrap { border: 1px solid #D3D6DA; border-radius: 10px; background: #FFFFFF; overflow: hidden; }
+
+  /* Step bar */
+  .steps { display: flex; list-style: none; border-bottom: 1px solid #D3D6DA; background: #F6F5FC; }
+  .steps li { flex: 1; }
+  .steps button { width: 100%; padding: 10px 8px; border: 0; background: none; cursor: pointer; font-size: 14px; font-weight: 600; color: #5B5F66; border-bottom: 3px solid transparent; }
+  .steps button[aria-current="step"] { color: #1F1976; border-bottom-color: #4C42CF; background: #FFFFFF; }
+  .steps .num { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; margin-right: 6px; border-radius: 50%; background: #E4E2F8; color: #1F1976; font-size: 12px; }
+  .steps button[aria-current="step"] .num { background: #4C42CF; color: #FFFFFF; }
+
+  .panel { padding: 16px 20px 20px; }
+  .panel[hidden] { display: none; }
+  .prompt { font-size: 18px; line-height: 26px; font-weight: 700; margin-bottom: 4px; }
+  .sub { font-size: 14px; line-height: 20px; color: #5B5F66; margin-bottom: 12px; }
+
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-bottom: 12px; }
+  select { padding: 6px 10px; border: 1px solid #D3D6DA; border-radius: 8px; background: #FFFFFF; font-size: 16px; }
+
+  /* Card grid (step 1) */
+  .grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; list-style: none; }
+  .card { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 4px; border: 2px solid transparent; border-radius: 10px; }
+  .card img { width: 100%; max-width: 96px; aspect-ratio: 5 / 7; object-fit: contain; border-radius: 6px; }
+  .card.yes { background: #E4E2F8; }
+  .card.no { background: #F1F2F4; }
+  .card.wrong { border-color: #C2410C; }
+  .yn { display: flex; gap: 4px; }
+  .yn button { padding: 2px 10px; border: 1px solid #D3D6DA; border-radius: 6px; background: #FFFFFF; cursor: pointer; font-size: 13px; font-weight: 600; }
+  .yn button[aria-pressed="true"] { background: #4C42CF; border-color: #4C42CF; color: #FFFFFF; }
+
+  .btn { padding: 8px 18px; border: 0; border-radius: 8px; background: #4C42CF; color: #FFFFFF; font-weight: 600; cursor: pointer; }
+  .btn.secondary { background: #FFFFFF; color: #4C42CF; border: 1px solid #4C42CF; }
+  .btn:disabled { opacity: 0.45; cursor: default; }
+  .footer { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 14px; }
+  .feedback { font-size: 14px; line-height: 20px; min-height: 20px; }
+  .feedback.good { color: #1F7A3D; font-weight: 600; }
+  .feedback.warn { color: #C2410C; font-weight: 600; }
+
+  /* Step 2 */
+  .piles { display: flex; gap: 16px; margin-bottom: 14px; }
+  .pile { flex: 1; padding: 10px 12px; border-radius: 10px; }
+  .pile.yes { background: #E4E2F8; }
+  .pile.no { background: #F1F2F4; }
+  .pile h3 { font-size: 14px; margin-bottom: 6px; }
+  .thumbs { display: flex; flex-wrap: wrap; gap: 6px; }
+  .thumbs img { width: 52px; aspect-ratio: 5 / 7; object-fit: contain; border-radius: 4px; }
+  .choices { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+  .choice { padding: 6px 14px; border: 1px solid #4C42CF; border-radius: 999px; background: #FFFFFF; color: #1F1976; font-size: 14px; font-weight: 600; cursor: pointer; }
+  .choice.fit { background: #4C42CF; color: #FFFFFF; }
+  .choice.nofit { border-color: #D3D6DA; color: #8A8F96; text-decoration: line-through; }
+  .callout { background: #D5EFFF; border-radius: 10px; padding: 12px 14px; font-size: 14px; line-height: 20px; margin-top: 10px; }
+  .callout[hidden] { display: none; }
+  .pick { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+  .pick button { padding: 2px; border: 2px solid transparent; border-radius: 6px; background: none; cursor: pointer; }
+  .pick button img { width: 48px; aspect-ratio: 5 / 7; object-fit: contain; display: block; }
+  .pick button[aria-pressed="true"] { border-color: #4C42CF; }
+
+  /* Step 3 tree */
+  .tree { display: flex; flex-direction: column; align-items: center; gap: 0; }
+  .node { padding: 8px 14px; border-radius: 8px; background: #4C42CF; color: #FFFFFF; font-weight: 600; font-size: 14px; text-align: center; }
+  .branches { display: flex; gap: 16px; width: 100%; margin-top: 10px; }
+  .branch { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 8px; padding-top: 8px; border-top: 2px solid #D3D6DA; }
+  .branch-label { font-size: 13px; font-weight: 700; color: #1F1976; }
+  .leaf { width: 100%; padding: 8px; border-radius: 8px; background: #F1F2F4; min-height: 72px; }
+  .leaf .thumbs img { width: 40px; }
+  .leaf-label { font-size: 12px; color: #5B5F66; margin-bottom: 4px; }
+  .sub-branches { display: flex; gap: 10px; width: 100%; }
+  .sub-branches > div { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+
+  @media (max-width: 640px) {
+    .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .steps .label { display: none; }
+  }
+</style>
+</head>
+<body>
+<h1 class="visually-hidden">Monster Sorter: try the Lesson 1 sort</h1>
+<div class="wrap">
+  <ol class="steps" id="steps">
+    <li><button type="button" data-step="0" aria-current="step"><span class="num">1</span><span class="label">Sort the monsters</span></button></li>
+    <li><button type="button" data-step="1"><span class="num">2</span><span class="label">Guess the rule</span></button></li>
+    <li><button type="button" data-step="2"><span class="num">3</span><span class="label">Sort again</span></button></li>
+  </ol>
+
+  <!-- Step 1 -->
+  <section class="panel" id="panel0" aria-labelledby="h0">
+    <h2 class="prompt" id="h0">Pick a yes/no question, then sort all 12 monsters.</h2>
+    <p class="sub">This is what each student group does in Round Two of the activity guide.</p>
+    <div class="row">
+      <label for="q1">Our question:</label>
+      <select id="q1"></select>
+    </div>
+    <ul class="grid" id="grid"></ul>
+    <div class="footer">
+      <p class="feedback" id="fb1" aria-live="polite"></p>
+      <div class="row" style="margin:0">
+        <button type="button" class="btn secondary" id="check1">Check my sort</button>
+        <button type="button" class="btn" data-next="1">Next</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Step 2 -->
+  <section class="panel" id="panel1" aria-labelledby="h1" hidden>
+    <h2 class="prompt" id="h1">Another group sorted six monsters. What was their secret question?</h2>
+    <p class="sub">Groups swap and guess each other's rule. Pick a question that fits both piles.</p>
+    <div class="piles">
+      <div class="pile yes"><h3>Yes</h3><div class="thumbs" id="pileYes"></div></div>
+      <div class="pile no"><h3>No</h3><div class="thumbs" id="pileNo"></div></div>
+    </div>
+    <div class="choices" id="choices"></div>
+    <p class="feedback" id="fb2" aria-live="polite"></p>
+    <div class="callout" id="twist" hidden>
+      <p><strong>Both questions work for these six cards.</strong> Which new monster would show you the real rule?</p>
+      <div class="pick" id="pick"></div>
+      <p id="pickFb" aria-live="polite" style="margin-top:8px"></p>
+    </div>
+    <div class="footer">
+      <button type="button" class="btn secondary" data-next="0">Back</button>
+      <button type="button" class="btn" data-next="2">Next</button>
+    </div>
+  </section>
+
+  <!-- Step 3 -->
+  <section class="panel" id="panel2" aria-labelledby="h2" hidden>
+    <h2 class="prompt" id="h2">Now sort the Yes pile again with a second question.</h2>
+    <p class="sub">This is Round Three. Each answer sends a monster a different way.</p>
+    <div class="row">
+      <label for="q2">Second question:</label>
+      <select id="q2"></select>
+    </div>
+    <div class="tree" id="tree"></div>
+    <p class="feedback" style="margin-top:12px">That's <strong>branching logic</strong>, and what you just built is a <strong>decision tree</strong>. Students meet the term here and study trees in Lesson 2.</p>
+    <div class="footer">
+      <button type="button" class="btn secondary" data-next="1">Back</button>
+      <button type="button" class="btn secondary" id="restart">Start over</button>
+    </div>
+  </section>
+</div>
+<p class="visually-hidden" id="live" aria-live="polite"></p>
+
+<script>
+  // ---------- Monster data: one entry per card in the Lesson 1 handout ----------
+  const IMG = "https://atrejo-code.github.io/AID_26-27/unit-2/images/monsters/";
+  const M = {
+    A: { color: "purple", eyes: 1, wings: true,  claws: false, top: "horns" },
+    B: { color: "purple", eyes: 2, wings: false, claws: true,  top: "antennae" },
+    C: { color: "purple", eyes: 3, wings: true,  claws: true,  top: "spikes" },
+    D: { color: "purple", eyes: 2, wings: false, claws: false, top: "spikes" },
+    E: { color: "green",  eyes: 1, wings: false, claws: true,  top: "horns" },
+    F: { color: "green",  eyes: 2, wings: true,  claws: false, top: "antennae" },
+    G: { color: "green",  eyes: 3, wings: false, claws: false, top: "antennae" },
+    H: { color: "green",  eyes: 3, wings: true,  claws: true,  top: "horns" },
+    I: { color: "orange", eyes: 1, wings: true,  claws: true,  top: "spikes" },
+    J: { color: "orange", eyes: 2, wings: true,  claws: false, top: "horns" },
+    K: { color: "orange", eyes: 3, wings: false, claws: true,  top: "spikes" },
+    L: { color: "orange", eyes: 1, wings: false, claws: false, top: "antennae" }
+  };
+  const IDS = Object.keys(M);
+
+  const QUESTIONS = [
+    { q: "Does it have wings?",     f: m => m.wings },
+    { q: "Does it have claws?",     f: m => m.claws },
+    { q: "Does it have horns?",     f: m => m.top === "horns" },
+    { q: "Does it have antennae?",  f: m => m.top === "antennae" },
+    { q: "Does it have spikes?",    f: m => m.top === "spikes" },
+    { q: "Does it have one eye?",   f: m => m.eyes === 1 },
+    { q: "Does it have three eyes?",f: m => m.eyes === 3 },
+    { q: "Is it purple?",           f: m => m.color === "purple" },
+    { q: "Is it green?",            f: m => m.color === "green" },
+    { q: "Is it orange?",           f: m => m.color === "orange" }
+  ];
+
+  const alt = id => {
+    const m = M[id];
+    return `Monster ${id}: ${m.color}, ${m.eyes === 1 ? "one eye" : m.eyes === 2 ? "two eyes" : "three eyes"}, ${m.top}, ${m.wings ? "wings" : "no wings"}, ${m.claws ? "claws" : "no claws"}`;
+  };
+  const img = (id, cls) => `<img src="${IMG}${id}.png" alt="${alt(id)}"${cls ? ` class="${cls}"` : ""}>`;
+  const $ = id => document.getElementById(id);
+  const say = t => { $("live").textContent = ""; setTimeout(() => $("live").textContent = t, 50); };
+
+  // ---------- Step navigation ----------
+  function go(n) {
+    document.querySelectorAll(".panel").forEach((p, i) => p.hidden = i !== n);
+    document.querySelectorAll("#steps button").forEach((b, i) => { if (i === n) b.setAttribute("aria-current", "step"); else b.removeAttribute("aria-current"); });
+    if (n === 2) drawTree();
+    $("h" + n).setAttribute("tabindex", "-1"); $("h" + n).focus();
+  }
+  document.querySelectorAll("#steps button").forEach(b => b.addEventListener("click", () => go(+b.dataset.step)));
+  document.querySelectorAll("[data-next]").forEach(b => b.addEventListener("click", () => go(+b.dataset.next)));
+
+  // ---------- Step 1: sort ----------
+  const sort = {};
+  QUESTIONS.forEach((x, i) => { $("q1").add(new Option(x.q, i)); });
+  function drawGrid() {
+    $("grid").innerHTML = IDS.map(id => `
+      <li class="card ${sort[id] || ""}" id="card-${id}">
+        ${img(id)}
+        <div class="yn" role="group" aria-label="Sort monster ${id}">
+          <button type="button" data-id="${id}" data-v="yes" aria-pressed="${sort[id] === "yes"}">Yes</button>
+          <button type="button" data-id="${id}" data-v="no" aria-pressed="${sort[id] === "no"}">No</button>
+        </div>
+      </li>`).join("");
+    $("grid").querySelectorAll(".yn button").forEach(b => b.addEventListener("click", () => {
+      sort[b.dataset.id] = b.dataset.v;
+      const card = $("card-" + b.dataset.id);
+      card.className = "card " + b.dataset.v;
+      card.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b));
+      $("fb1").textContent = ""; $("fb1").className = "feedback";
+    }));
+  }
+  $("q1").addEventListener("change", () => { $("fb1").textContent = ""; document.querySelectorAll(".card.wrong").forEach(c => c.classList.remove("wrong")); });
+  $("check1").addEventListener("click", () => {
+    const f = QUESTIONS[$("q1").value].f;
+    const left = IDS.filter(id => !sort[id]);
+    const wrong = IDS.filter(id => sort[id] && (sort[id] === "yes") !== f(M[id]));
+    document.querySelectorAll(".card").forEach(c => c.classList.remove("wrong"));
+    wrong.forEach(id => $("card-" + id).classList.add("wrong"));
+    const fb = $("fb1");
+    if (left.length) { fb.className = "feedback warn"; fb.textContent = `${left.length} monster${left.length > 1 ? "s" : ""} still to sort.`; }
+    else if (wrong.length) { fb.className = "feedback warn"; fb.textContent = `Take another look at ${wrong.join(", ")}.`; }
+    else { fb.className = "feedback good"; const y = IDS.filter(id => sort[id] === "yes").length; fb.textContent = `Every card fits: ${y} Yes, ${12 - y} No.`; }
+  });
+
+  // ---------- Step 2: guess the rule ----------
+  const YES2 = ["A", "H", "J"], NO2 = ["B", "G", "K"];
+  const CHOICES2 = [2, 0, 7, 1, 6]; // horns, wings, purple, claws, three eyes
+  const found = new Set();
+  function drawStep2() {
+    $("pileYes").innerHTML = YES2.map(id => img(id)).join("");
+    $("pileNo").innerHTML = NO2.map(id => img(id)).join("");
+    $("choices").innerHTML = CHOICES2.map(i => `<button type="button" class="choice" data-i="${i}">${QUESTIONS[i].q}</button>`).join("");
+    $("choices").querySelectorAll("button").forEach(b => b.addEventListener("click", () => {
+      const f = QUESTIONS[b.dataset.i].f;
+      const miss = [...YES2.filter(id => !f(M[id])), ...NO2.filter(id => f(M[id]))];
+      const fb = $("fb2");
+      if (!miss.length) {
+        b.classList.add("fit"); found.add(b.dataset.i);
+        if (found.size === 1) { fb.className = "feedback good"; fb.textContent = "That fits every card. Another question fits too. Can you find it?"; }
+        else { fb.className = "feedback good"; fb.textContent = "That one fits too."; $("twist").hidden = false; }
+      } else {
+        b.classList.add("nofit");
+        fb.className = "feedback warn"; fb.textContent = `Not quite: ${miss.join(" and ")} ${miss.length > 1 ? "don't" : "doesn't"} fit that question.`;
+      }
+    }));
+    const rest = IDS.filter(id => !YES2.includes(id) && !NO2.includes(id));
+    $("pick").innerHTML = rest.map(id => `<button type="button" data-id="${id}" aria-pressed="false">${img(id)}</button>`).join("");
+    $("pick").querySelectorAll("button").forEach(b => b.addEventListener("click", () => {
+      $("pick").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b));
+      const m = M[b.dataset.id], h = m.top === "horns", w = m.wings;
+      $("pickFb").textContent = h === w
+        ? `${b.dataset.id} lands in the same pile under both rules, so it can't tell them apart.`
+        : `Yes! ${b.dataset.id} has ${h ? "horns but no wings" : "wings but no horns"}. Wherever the group puts it tells you which rule they used. More data helps you find the real rule.`;
+    }));
+  }
+
+  // ---------- Step 3: decision tree ----------
+  QUESTIONS.forEach((x, i) => { $("q2").add(new Option(x.q, i)); });
+  $("q2").value = 1;
+  $("q2").addEventListener("change", drawTree);
+  function drawTree() {
+    const q1 = QUESTIONS[$("q1").value], q2 = QUESTIONS[$("q2").value];
+    const yes = IDS.filter(id => q1.f(M[id])), no = IDS.filter(id => !q1.f(M[id]));
+    const yy = yes.filter(id => q2.f(M[id])), yn = yes.filter(id => !q2.f(M[id]));
+    const leaf = (ids, label) => `<div class="leaf"><p class="leaf-label">${label}</p><div class="thumbs">${ids.length ? ids.map(id => img(id)).join("") : "<span class='leaf-label'>None</span>"}</div></div>`;
+    $("tree").innerHTML = `
+      <div class="node">${q1.q}</div>
+      <div class="branches">
+        <div class="branch">
+          <span class="branch-label">Yes</span>
+          <div class="node">${q2.q}</div>
+          <div class="sub-branches">
+            <div><span class="branch-label">Yes</span>${leaf(yy, yy.length + " monsters")}</div>
+            <div><span class="branch-label">No</span>${leaf(yn, yn.length + " monsters")}</div>
+          </div>
+        </div>
+        <div class="branch">
+          <span class="branch-label">No</span>
+          ${leaf(no, no.length + " monsters")}
+        </div>
+      </div>`;
+    say(`${q1.q} Yes: ${yes.length}. Then ${q2.q} Yes: ${yy.length}, No: ${yn.length}. First question No: ${no.length}.`);
+  }
+
+  $("restart").addEventListener("click", () => {
+    IDS.forEach(id => delete sort[id]); found.clear();
+    $("q1").value = 0; $("q2").value = 1; $("fb1").textContent = ""; $("fb2").textContent = ""; $("pickFb").textContent = ""; $("twist").hidden = true;
+    drawGrid(); drawStep2(); go(0);
+  });
+
+  drawGrid(); drawStep2();
+</script>
+</body>
+</html>

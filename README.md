@@ -22,6 +22,7 @@ unit-2/
 | `unit-2/data-makes-ai-everyday-examples.html` | 2: Data Makes AI | Section 1, Level 5 (What is Data Makes AI?) | Carousel of four everyday examples of AI that sorts and predicts | 420px |
 | `unit-2/data-makes-ai-key-terms.html` | 2: Data Makes AI | Section 1, Level 8 (Vocabulary) | Word-and-definition flashcards for the seven key terms, modeled on the Lesson 16 widget | 510px |
 | `unit-2/data-makes-ai-concepts.html` | 2: Data Makes AI | Section 1, Level 9 (Concepts) | Flip cards for the four unit concepts, with icons and friendly descriptions | 300px (600px if the cards wrap to two rows) |
+| `unit-2/data-makes-ai-monster-sorter.html` | 2: Data Makes AI | Section 2, Level 2 (Lesson 1: Sorting by Rules) | Three-step try-it of the Lesson 1 monster sort: sort by a yes/no question, guess another group's rule, sort again into a decision tree. Card images in `unit-2/images/monsters/` | 660px |
 
 Add a row for each new iframe, so it's clear where each one is embedded before anything is renamed or moved.
 
