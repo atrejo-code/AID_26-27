@@ -13,7 +13,7 @@
   body { font-family: 'Geist', system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 16px; line-height: 24px; color: #121212; padding: 8px; }
   .visually-hidden { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
   button, select { font: inherit; color: inherit; }
-  button:focus-visible, select:focus-visible { outline: none; box-shadow: 0 0 0 2px #FFFFFF, 0 0 0 4px #4C42CF; }
+  button:focus-visible, select:focus-visible, [data-zone]:focus-visible { outline: none; box-shadow: 0 0 0 2px #FFFFFF, 0 0 0 4px #4C42CF; }
 
   .wrap { border: 1px solid #D3D6DA; border-radius: 10px; background: #FFFFFF; overflow: hidden; }
 
@@ -27,27 +27,37 @@
 
   .panel { padding: 16px 20px 20px; }
   .panel[hidden] { display: none; }
-  .prompt { font-size: 18px; line-height: 26px; font-weight: 700; margin-bottom: 4px; }
-  .sub { font-size: 14px; line-height: 20px; color: #5B5F66; margin-bottom: 12px; }
-
-  .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-bottom: 12px; }
+  .prompt { font-size: 18px; line-height: 26px; font-weight: 700; margin-bottom: 12px; }
+  .sub { font-size: 14px; line-height: 20px; color: #5B5F66; margin: -8px 0 12px; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-bottom: 14px; }
   select { padding: 6px 10px; border: 1px solid #D3D6DA; border-radius: 8px; background: #FFFFFF; font-size: 16px; }
 
-  /* Card grid (step 1) */
-  .grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; list-style: none; }
-  .card { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 4px; border: 2px solid transparent; border-radius: 10px; }
-  .card img { width: 100%; max-width: 96px; aspect-ratio: 5 / 7; object-fit: contain; border-radius: 6px; }
-  .card.yes { background: #E4E2F8; }
-  .card.no { background: #F1F2F4; }
-  .card.wrong { border-color: #C2410C; }
-  .yn { display: flex; gap: 4px; }
-  .yn button { padding: 2px 10px; border: 1px solid #D3D6DA; border-radius: 6px; background: #FFFFFF; cursor: pointer; font-size: 13px; font-weight: 600; }
-  .yn button[aria-pressed="true"] { background: #4C42CF; border-color: #4C42CF; color: #FFFFFF; }
+  /* Monster cards */
+  .mcard { position: relative; display: block; padding: 0; border: 1px solid #D3D6DA; border-radius: 10px; background: #FAF8F5; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
+  .mcard img { display: block; width: 100%; aspect-ratio: 300 / 292; object-fit: contain; pointer-events: none; -webkit-user-drag: none; }
+  .mcard .letter { position: absolute; top: 4px; left: 4px; width: 22px; height: 22px; border-radius: 50%; background: #121212; color: #FFFFFF; font-size: 12px; font-weight: 700; line-height: 22px; text-align: center; }
+  .mcard[aria-pressed="true"] { border: 2px solid #4C42CF; box-shadow: 0 0 0 3px #E4E2F8; }
+  .mcard.wrong { border: 2px solid #C2410C; }
+  .mcard.dragging { opacity: 0.3; }
+  .ghost { position: fixed; z-index: 10; pointer-events: none; width: 110px; transform: translate(-50%, -50%) rotate(-3deg); box-shadow: 0 8px 18px rgba(0,0,0,0.18); cursor: grabbing; }
+
+  /* Drop zones */
+  .pool { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 10px; min-height: 60px; padding: 0; margin-bottom: 14px; border-radius: 10px; }
+  .pool .mcard { max-width: 130px; }
+  .pool .empty { grid-column: 1 / -1; align-self: center; text-align: center; font-size: 14px; color: #5B5F66; }
+  .zones { display: flex; gap: 14px; }
+  .zone { flex: 1; min-height: 150px; padding: 10px; border: 2px dashed #B9B4EC; border-radius: 10px; cursor: pointer; transition: background 0.15s; }
+  .zone.yes { background: #F6F5FC; }
+  .zone.no { background: #F6F7F8; border-color: #C9CDD2; }
+  .zone.over { background: #E4E2F8; border-style: solid; border-color: #4C42CF; }
+  .zone-label { font-size: 14px; font-weight: 700; color: #1F1976; margin-bottom: 8px; }
+  .zone-cards { display: flex; flex-wrap: wrap; gap: 8px; }
+  .zone-cards .mcard { width: 86px; }
 
   .btn { padding: 8px 18px; border: 0; border-radius: 8px; background: #4C42CF; color: #FFFFFF; font-weight: 600; cursor: pointer; }
   .btn.secondary { background: #FFFFFF; color: #4C42CF; border: 1px solid #4C42CF; }
-  .btn:disabled { opacity: 0.45; cursor: default; }
-  .footer { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 14px; }
+  .footer { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-top: 14px; }
+  .footer .feedback { flex: 1 1 240px; }
   .feedback { font-size: 14px; line-height: 20px; min-height: 20px; }
   .feedback.good { color: #1F7A3D; font-weight: 600; }
   .feedback.warn { color: #C2410C; font-weight: 600; }
@@ -57,42 +67,65 @@
   .pile { flex: 1; padding: 10px 12px; border-radius: 10px; }
   .pile.yes { background: #E4E2F8; }
   .pile.no { background: #F1F2F4; }
-  .pile h3 { font-size: 14px; margin-bottom: 6px; }
-  .thumbs { display: flex; flex-wrap: wrap; gap: 6px; }
-  .thumbs img { width: 52px; aspect-ratio: 5 / 7; object-fit: contain; border-radius: 4px; }
+  .pile h3 { font-size: 14px; margin-bottom: 8px; }
+  .thumbs { display: flex; flex-wrap: wrap; gap: 8px; }
+  .thumb { position: relative; display: block; width: 96px; border: 1px solid #D3D6DA; border-radius: 10px; background: #FAF8F5; }
+  .thumb img { display: block; width: 100%; aspect-ratio: 300 / 292; object-fit: contain; }
+  .thumb .letter { position: absolute; top: 4px; left: 4px; width: 20px; height: 20px; border-radius: 50%; background: #121212; color: #FFFFFF; font-size: 11px; font-weight: 700; line-height: 20px; text-align: center; }
   .choices { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
   .choice { padding: 6px 14px; border: 1px solid #4C42CF; border-radius: 999px; background: #FFFFFF; color: #1F1976; font-size: 14px; font-weight: 600; cursor: pointer; }
   .choice.fit { background: #4C42CF; color: #FFFFFF; }
   .choice.nofit { border-color: #D3D6DA; color: #8A8F96; text-decoration: line-through; }
   .callout { background: #D5EFFF; border-radius: 10px; padding: 12px 14px; font-size: 14px; line-height: 20px; margin-top: 10px; }
   .callout[hidden] { display: none; }
-  .pick { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
-  .pick button { padding: 2px; border: 2px solid transparent; border-radius: 6px; background: none; cursor: pointer; }
-  .pick button img { width: 48px; aspect-ratio: 5 / 7; object-fit: contain; display: block; }
+  .pick { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
+  .pick button { padding: 0; border: 2px solid transparent; border-radius: 12px; background: none; cursor: pointer; }
+  .pick button .thumb { width: 96px; }
   .pick button[aria-pressed="true"] { border-color: #4C42CF; }
 
-  /* Step 3 tree */
-  .tree { display: flex; flex-direction: column; align-items: center; gap: 0; }
-  .node { padding: 8px 14px; border-radius: 8px; background: #4C42CF; color: #FFFFFF; font-weight: 600; font-size: 14px; text-align: center; }
-  .branches { display: flex; gap: 16px; width: 100%; margin-top: 10px; }
-  .branch { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 8px; padding-top: 8px; border-top: 2px solid #D3D6DA; }
-  .branch-label { font-size: 13px; font-weight: 700; color: #1F1976; }
-  .leaf { width: 100%; padding: 8px; border-radius: 8px; background: #F1F2F4; min-height: 72px; }
-  .leaf .thumbs img { width: 40px; }
-  .leaf-label { font-size: 12px; color: #5B5F66; margin-bottom: 4px; }
-  .sub-branches { display: flex; gap: 10px; width: 100%; }
-  .sub-branches > div { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  /* Step 3: decision tree */
+  .tray-label { font-size: 14px; font-weight: 700; color: #1F1976; margin-bottom: 6px; }
+  .tray { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-height: 104px; padding: 10px; margin-bottom: 6px; border-radius: 10px; background: #F6F5FC; }
+  .tray .mcard { width: 86px; }
+  .tray .empty { font-size: 14px; color: #5B5F66; }
+  .tray.done { min-height: 0; }
+  .tree ul { position: relative; width: 100%; display: flex; justify-content: center; list-style: none; padding-top: 22px; }
+  .tree > ul { padding-top: 0; }
+  .tree li { position: relative; flex: 1; display: flex; flex-direction: column; align-items: center; padding: 22px 6px 0; }
+  .tree > ul > li { padding-top: 0; }
+  /* connectors */
+  .tree li::before, .tree li::after { content: ""; position: absolute; top: 0; width: 50%; height: 22px; border-top: 2px solid #8A8F96; }
+  .tree li::before { right: 50%; }
+  .tree li::after { left: 50%; border-left: 2px solid #8A8F96; }
+  .tree li:first-child::before, .tree li:last-child::after { border: 0; }
+  .tree li:last-child::before { border-right: 2px solid #8A8F96; border-radius: 0 8px 0 0; }
+  .tree li:first-child::after { border-radius: 8px 0 0 0; }
+  .tree > ul > li::before, .tree > ul > li::after { display: none; }
+  .tree ul ul::before { content: ""; position: absolute; top: 0; left: 50%; height: 22px; border-left: 2px solid #8A8F96; }
+  .ans { position: absolute; top: 10px; z-index: 1; padding: 0 8px; border-radius: 999px; background: #FFFFFF; border: 1px solid #8A8F96; font-size: 12px; font-weight: 700; line-height: 18px; color: #121212; }
+  .tree li > .ans { left: 50%; transform: translateX(-50%); }
+  .q { max-width: 300px; padding: 8px 14px; border-left: 4px solid #4C42CF; border-radius: 6px; background: #F6F5FC; text-align: left; }
+  .q .q-label { display: block; font-size: 12px; line-height: 16px; font-weight: 600; color: #5B5F66; text-transform: uppercase; letter-spacing: 0.04em; }
+  .q .q-text { font-size: 16px; color: #121212; }
+  .q select { margin-top: 2px; padding: 2px 4px; border: 0; border-bottom: 1px solid #8A8F96; border-radius: 0; background: transparent; }
+  .leaf { width: 100%; min-height: 96px; padding: 6px; border: 2px dashed #C9CDD2; border-radius: 10px; background: #F6F7F8; }
+  .leaf[data-zone] { cursor: pointer; border-color: #B9B4EC; background: #FFFFFF; }
+  .leaf.over { background: #E4E2F8; border-style: solid; border-color: #4C42CF; }
+  .leaf .zone-cards, .leaf .thumbs { gap: 6px; }
+  .leaf .zone-cards .mcard, .leaf .thumbs .thumb { width: 58px; }
+  .leaf .thumb .letter, .leaf .mcard .letter { width: 18px; height: 18px; font-size: 10px; line-height: 18px; }
 
   @media (max-width: 640px) {
-    .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .pool { grid-template-columns: repeat(4, minmax(0, 1fr)); }
     .steps .label { display: none; }
   }
+  @media (prefers-reduced-motion: reduce) { .zone { transition: none; } }
 </style>
 </head>
 <body>
 <h1 class="visually-hidden">Monster Sorter: try the Lesson 1 sort</h1>
 <div class="wrap">
-  <ol class="steps" id="steps">
+  <ol class="steps">
     <li><button type="button" data-step="0" aria-current="step"><span class="num">1</span><span class="label">Sort the monsters</span></button></li>
     <li><button type="button" data-step="1"><span class="num">2</span><span class="label">Guess the rule</span></button></li>
     <li><button type="button" data-step="2"><span class="num">3</span><span class="label">Sort again</span></button></li>
@@ -100,13 +133,16 @@
 
   <!-- Step 1 -->
   <section class="panel" id="panel0" aria-labelledby="h0">
-    <h2 class="prompt" id="h0">Pick a yes/no question, then sort all 12 monsters.</h2>
-    <p class="sub">This is what each student group does in Round Two of the activity guide.</p>
+    <h2 class="prompt" id="h0">Pick a yes/no question, then drag each monster into Yes or No.</h2>
     <div class="row">
-      <label for="q1">Our question:</label>
+      <label for="q1">Question:</label>
       <select id="q1"></select>
     </div>
-    <ul class="grid" id="grid"></ul>
+    <div class="pool" id="pool1" data-zone="pool" aria-label="Unsorted monsters"></div>
+    <div class="zones">
+      <div class="zone yes" data-zone="yes" tabindex="0" role="button" aria-label="Yes group"><p class="zone-label">Yes</p><div class="zone-cards"></div></div>
+      <div class="zone no" data-zone="no" tabindex="0" role="button" aria-label="No group"><p class="zone-label">No</p><div class="zone-cards"></div></div>
+    </div>
     <div class="footer">
       <p class="feedback" id="fb1" aria-live="polite"></p>
       <div class="row" style="margin:0">
@@ -119,7 +155,7 @@
   <!-- Step 2 -->
   <section class="panel" id="panel1" aria-labelledby="h1" hidden>
     <h2 class="prompt" id="h1">Another group sorted six monsters. What was their secret question?</h2>
-    <p class="sub">Groups swap and guess each other's rule. Pick a question that fits both piles.</p>
+    <p class="sub">Pick a question that fits both piles.</p>
     <div class="piles">
       <div class="pile yes"><h3>Yes</h3><div class="thumbs" id="pileYes"></div></div>
       <div class="pile no"><h3>No</h3><div class="thumbs" id="pileNo"></div></div>
@@ -139,172 +175,224 @@
 
   <!-- Step 3 -->
   <section class="panel" id="panel2" aria-labelledby="h2" hidden>
-    <h2 class="prompt" id="h2">Now sort the Yes pile again with a second question.</h2>
-    <p class="sub">This is Round Three. Each answer sends a monster a different way.</p>
-    <div class="row">
-      <label for="q2">Second question:</label>
-      <select id="q2"></select>
-    </div>
+    <h2 class="prompt" id="h2">Add a second question, then drag the Yes monsters into the tree.</h2>
+    <p class="tray-label" id="trayLabel"></p>
+    <div class="tray" id="tray" data-zone="tray" aria-label="Monsters that answered yes to question 1"></div>
     <div class="tree" id="tree"></div>
-    <p class="feedback" style="margin-top:12px">That's <strong>branching logic</strong>, and what you just built is a <strong>decision tree</strong>. Students meet the term here and study trees in Lesson 2.</p>
     <div class="footer">
-      <button type="button" class="btn secondary" data-next="1">Back</button>
-      <button type="button" class="btn secondary" id="restart">Start over</button>
+      <p class="feedback" id="fb3" aria-live="polite"></p>
+      <div class="row" style="margin:0">
+        <button type="button" class="btn secondary" data-next="1">Back</button>
+        <button type="button" class="btn secondary" id="restart">Start over</button>
+        <button type="button" class="btn" id="check3">Check my tree</button>
+      </div>
     </div>
   </section>
 </div>
 <p class="visually-hidden" id="live" aria-live="polite"></p>
 
 <script>
-  // ---------- Monster data: one entry per card in the Lesson 1 handout ----------
+  // ---------- Monster data: the 8 cards used here, from the Lesson 1 handout ----------
   const IMG = "https://atrejo-code.github.io/AID_26-27/unit-2/images/monsters/";
   const M = {
     A: { color: "purple", eyes: 1, wings: true,  claws: false, top: "horns" },
     B: { color: "purple", eyes: 2, wings: false, claws: true,  top: "antennae" },
-    C: { color: "purple", eyes: 3, wings: true,  claws: true,  top: "spikes" },
     D: { color: "purple", eyes: 2, wings: false, claws: false, top: "spikes" },
     E: { color: "green",  eyes: 1, wings: false, claws: true,  top: "horns" },
     F: { color: "green",  eyes: 2, wings: true,  claws: false, top: "antennae" },
-    G: { color: "green",  eyes: 3, wings: false, claws: false, top: "antennae" },
     H: { color: "green",  eyes: 3, wings: true,  claws: true,  top: "horns" },
-    I: { color: "orange", eyes: 1, wings: true,  claws: true,  top: "spikes" },
     J: { color: "orange", eyes: 2, wings: true,  claws: false, top: "horns" },
-    K: { color: "orange", eyes: 3, wings: false, claws: true,  top: "spikes" },
-    L: { color: "orange", eyes: 1, wings: false, claws: false, top: "antennae" }
+    K: { color: "orange", eyes: 3, wings: false, claws: true,  top: "spikes" }
   };
   const IDS = Object.keys(M);
 
   const QUESTIONS = [
-    { q: "Does it have wings?",     f: m => m.wings },
-    { q: "Does it have claws?",     f: m => m.claws },
-    { q: "Does it have horns?",     f: m => m.top === "horns" },
-    { q: "Does it have antennae?",  f: m => m.top === "antennae" },
-    { q: "Does it have spikes?",    f: m => m.top === "spikes" },
-    { q: "Does it have one eye?",   f: m => m.eyes === 1 },
-    { q: "Does it have three eyes?",f: m => m.eyes === 3 },
-    { q: "Is it purple?",           f: m => m.color === "purple" },
-    { q: "Is it green?",            f: m => m.color === "green" },
-    { q: "Is it orange?",           f: m => m.color === "orange" }
+    { q: "Does it have wings?",      f: m => m.wings },
+    { q: "Does it have claws?",      f: m => m.claws },
+    { q: "Does it have horns?",      f: m => m.top === "horns" },
+    { q: "Does it have antennae?",   f: m => m.top === "antennae" },
+    { q: "Does it have spikes?",     f: m => m.top === "spikes" },
+    { q: "Does it have one eye?",    f: m => m.eyes === 1 },
+    { q: "Does it have two eyes?",   f: m => m.eyes === 2 },
+    { q: "Is it purple?",            f: m => m.color === "purple" },
+    { q: "Is it green?",             f: m => m.color === "green" },
+    { q: "Is it orange?",            f: m => m.color === "orange" }
   ];
 
-  const alt = id => {
-    const m = M[id];
-    return `Monster ${id}: ${m.color}, ${m.eyes === 1 ? "one eye" : m.eyes === 2 ? "two eyes" : "three eyes"}, ${m.top}, ${m.wings ? "wings" : "no wings"}, ${m.claws ? "claws" : "no claws"}`;
-  };
-  const img = (id, cls) => `<img src="${IMG}${id}.png" alt="${alt(id)}"${cls ? ` class="${cls}"` : ""}>`;
+  const eyesTxt = n => ["", "one eye", "two eyes", "three eyes"][n];
+  const alt = id => { const m = M[id]; return `Monster ${id}: ${m.color}, ${eyesTxt(m.eyes)}, ${m.top}, ${m.wings ? "wings" : "no wings"}, ${m.claws ? "claws" : "no claws"}`; };
+  const pic = id => `<img src="${IMG}${id}.png" alt="">`;
+  const thumb = id => `<span class="thumb" role="img" aria-label="${alt(id)}">${pic(id)}<span class="letter" aria-hidden="true">${id}</span></span>`;
+  const card = (id, selected) => `<button type="button" class="mcard" data-id="${id}" aria-pressed="${selected === id}" aria-label="${alt(id)}">${pic(id)}<span class="letter" aria-hidden="true">${id}</span></button>`;
   const $ = id => document.getElementById(id);
   const say = t => { $("live").textContent = ""; setTimeout(() => $("live").textContent = t, 50); };
+
+  // ---------- Drag and drop (mouse, touch, and click-to-place for keyboard) ----------
+  function dnd(root, place, getSelected, setSelected) {
+    let drag = null, suppressClick = false;
+    root.addEventListener("pointerdown", e => {
+      const c = e.target.closest(".mcard"); if (!c || e.button > 0) return;
+      drag = { el: c, id: c.dataset.id, x: e.clientX, y: e.clientY, ghost: null, over: null };
+      c.setPointerCapture(e.pointerId);
+    });
+    root.addEventListener("pointermove", e => {
+      if (!drag) return;
+      if (!drag.ghost) {
+        if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 6) return;
+        drag.ghost = drag.el.cloneNode(true); drag.ghost.classList.add("mcard", "ghost"); drag.ghost.removeAttribute("aria-pressed");
+        document.body.appendChild(drag.ghost); drag.el.classList.add("dragging");
+      }
+      drag.ghost.style.left = e.clientX + "px"; drag.ghost.style.top = e.clientY + "px";
+      const z = document.elementFromPoint(e.clientX, e.clientY)?.closest("[data-zone]");
+      if (drag.over !== z) { drag.over?.classList.remove("over"); z?.classList.add("over"); drag.over = z; }
+    });
+    const end = () => {
+      if (!drag) return;
+      if (drag.ghost) {
+        drag.ghost.remove(); drag.el.classList.remove("dragging"); drag.over?.classList.remove("over");
+        suppressClick = true; setTimeout(() => suppressClick = false, 0);
+        if (drag.over && root.contains(drag.over)) place(drag.id, drag.over.dataset.zone);
+      }
+      drag = null;
+    };
+    root.addEventListener("pointerup", end);
+    root.addEventListener("pointercancel", end);
+    root.addEventListener("click", e => {
+      if (suppressClick) return;
+      const c = e.target.closest(".mcard");
+      if (c) { setSelected(getSelected() === c.dataset.id ? null : c.dataset.id); return; }
+      const z = e.target.closest("[data-zone]");
+      if (z && getSelected()) place(getSelected(), z.dataset.zone);
+    });
+    root.addEventListener("keydown", e => {
+      const z = e.target.closest("[data-zone]");
+      if (z && e.target === z && (e.key === "Enter" || e.key === " ") && getSelected()) { e.preventDefault(); place(getSelected(), z.dataset.zone); }
+    });
+  }
 
   // ---------- Step navigation ----------
   function go(n) {
     document.querySelectorAll(".panel").forEach((p, i) => p.hidden = i !== n);
-    document.querySelectorAll("#steps button").forEach((b, i) => { if (i === n) b.setAttribute("aria-current", "step"); else b.removeAttribute("aria-current"); });
-    if (n === 2) drawTree();
+    document.querySelectorAll(".steps button").forEach((b, i) => { if (i === n) b.setAttribute("aria-current", "step"); else b.removeAttribute("aria-current"); });
+    if (n === 2) drawStep3();
     $("h" + n).setAttribute("tabindex", "-1"); $("h" + n).focus();
   }
-  document.querySelectorAll("#steps button").forEach(b => b.addEventListener("click", () => go(+b.dataset.step)));
+  document.querySelectorAll(".steps button").forEach(b => b.addEventListener("click", () => go(+b.dataset.step)));
   document.querySelectorAll("[data-next]").forEach(b => b.addEventListener("click", () => go(+b.dataset.next)));
 
   // ---------- Step 1: sort ----------
-  const sort = {};
-  QUESTIONS.forEach((x, i) => { $("q1").add(new Option(x.q, i)); });
-  function drawGrid() {
-    $("grid").innerHTML = IDS.map(id => `
-      <li class="card ${sort[id] || ""}" id="card-${id}">
-        ${img(id)}
-        <div class="yn" role="group" aria-label="Sort monster ${id}">
-          <button type="button" data-id="${id}" data-v="yes" aria-pressed="${sort[id] === "yes"}">Yes</button>
-          <button type="button" data-id="${id}" data-v="no" aria-pressed="${sort[id] === "no"}">No</button>
-        </div>
-      </li>`).join("");
-    $("grid").querySelectorAll(".yn button").forEach(b => b.addEventListener("click", () => {
-      sort[b.dataset.id] = b.dataset.v;
-      const card = $("card-" + b.dataset.id);
-      card.className = "card " + b.dataset.v;
-      card.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b));
-      $("fb1").textContent = ""; $("fb1").className = "feedback";
-    }));
+  const s1 = {}; let sel1 = null;
+  QUESTIONS.forEach((x, i) => $("q1").add(new Option(x.q, i)));
+  function drawStep1() {
+    const inPool = IDS.filter(id => !s1[id]);
+    $("pool1").innerHTML = inPool.length ? inPool.map(id => card(id, sel1)).join("") : `<p class="empty">All sorted. Check your sort, or drag a card to move it.</p>`;
+    document.querySelectorAll("#panel0 .zone").forEach(z => {
+      z.querySelector(".zone-cards").innerHTML = IDS.filter(id => s1[id] === z.dataset.zone).map(id => card(id, sel1)).join("");
+    });
   }
-  $("q1").addEventListener("change", () => { $("fb1").textContent = ""; document.querySelectorAll(".card.wrong").forEach(c => c.classList.remove("wrong")); });
+  function place1(id, zone) {
+    if (zone === "pool") delete s1[id]; else s1[id] = zone;
+    sel1 = null; $("fb1").textContent = ""; $("fb1").className = "feedback";
+    drawStep1(); say(`Monster ${id} moved to ${zone === "pool" ? "unsorted" : zone.toUpperCase()}.`);
+  }
+  dnd($("panel0"), place1, () => sel1, id => { sel1 = id; drawStep1(); if (id) say(`Monster ${id} selected. Choose Yes or No.`); });
+  $("q1").addEventListener("change", () => { $("fb1").textContent = ""; drawStep1(); });
   $("check1").addEventListener("click", () => {
-    const f = QUESTIONS[$("q1").value].f;
-    const left = IDS.filter(id => !sort[id]);
-    const wrong = IDS.filter(id => sort[id] && (sort[id] === "yes") !== f(M[id]));
-    document.querySelectorAll(".card").forEach(c => c.classList.remove("wrong"));
-    wrong.forEach(id => $("card-" + id).classList.add("wrong"));
-    const fb = $("fb1");
+    const f = QUESTIONS[$("q1").value].f, fb = $("fb1");
+    const left = IDS.filter(id => !s1[id]);
+    const wrong = IDS.filter(id => s1[id] && (s1[id] === "yes") !== f(M[id]));
+    drawStep1(); wrong.forEach(id => document.querySelector(`#panel0 .mcard[data-id="${id}"]`).classList.add("wrong"));
     if (left.length) { fb.className = "feedback warn"; fb.textContent = `${left.length} monster${left.length > 1 ? "s" : ""} still to sort.`; }
     else if (wrong.length) { fb.className = "feedback warn"; fb.textContent = `Take another look at ${wrong.join(", ")}.`; }
-    else { fb.className = "feedback good"; const y = IDS.filter(id => sort[id] === "yes").length; fb.textContent = `Every card fits: ${y} Yes, ${12 - y} No.`; }
+    else { const y = IDS.filter(id => s1[id] === "yes").length; fb.className = "feedback good"; fb.textContent = `Every card fits: ${y} Yes, ${IDS.length - y} No.`; }
   });
 
   // ---------- Step 2: guess the rule ----------
-  const YES2 = ["A", "H", "J"], NO2 = ["B", "G", "K"];
-  const CHOICES2 = [2, 0, 7, 1, 6]; // horns, wings, purple, claws, three eyes
+  const YES2 = ["A", "H", "J"], NO2 = ["B", "D", "K"];
+  const CHOICES2 = [2, 0, 7, 1, 6]; // horns, wings, purple, claws, two eyes
   const found = new Set();
   function drawStep2() {
-    $("pileYes").innerHTML = YES2.map(id => img(id)).join("");
-    $("pileNo").innerHTML = NO2.map(id => img(id)).join("");
+    $("pileYes").innerHTML = YES2.map(thumb).join("");
+    $("pileNo").innerHTML = NO2.map(thumb).join("");
     $("choices").innerHTML = CHOICES2.map(i => `<button type="button" class="choice" data-i="${i}">${QUESTIONS[i].q}</button>`).join("");
     $("choices").querySelectorAll("button").forEach(b => b.addEventListener("click", () => {
-      const f = QUESTIONS[b.dataset.i].f;
+      const f = QUESTIONS[b.dataset.i].f, fb = $("fb2");
       const miss = [...YES2.filter(id => !f(M[id])), ...NO2.filter(id => f(M[id]))];
-      const fb = $("fb2");
       if (!miss.length) {
-        b.classList.add("fit"); found.add(b.dataset.i);
-        if (found.size === 1) { fb.className = "feedback good"; fb.textContent = "That fits every card. Another question fits too. Can you find it?"; }
-        else { fb.className = "feedback good"; fb.textContent = "That one fits too."; $("twist").hidden = false; }
+        b.classList.add("fit"); found.add(b.dataset.i); fb.className = "feedback good";
+        if (found.size === 1) fb.textContent = "That fits every card. Another question fits too. Can you find it?";
+        else { fb.textContent = "That one fits too."; $("twist").hidden = false; }
       } else {
-        b.classList.add("nofit");
-        fb.className = "feedback warn"; fb.textContent = `Not quite: ${miss.join(" and ")} ${miss.length > 1 ? "don't" : "doesn't"} fit that question.`;
+        b.classList.add("nofit"); fb.className = "feedback warn";
+        fb.textContent = `Not quite: ${miss.join(" and ")} ${miss.length > 1 ? "don't" : "doesn't"} fit that question.`;
       }
     }));
     const rest = IDS.filter(id => !YES2.includes(id) && !NO2.includes(id));
-    $("pick").innerHTML = rest.map(id => `<button type="button" data-id="${id}" aria-pressed="false">${img(id)}</button>`).join("");
+    $("pick").innerHTML = rest.map(id => `<button type="button" data-id="${id}" aria-pressed="false">${thumb(id)}</button>`).join("");
     $("pick").querySelectorAll("button").forEach(b => b.addEventListener("click", () => {
       $("pick").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b));
-      const m = M[b.dataset.id], h = m.top === "horns", w = m.wings;
-      $("pickFb").textContent = h === w
-        ? `${b.dataset.id} lands in the same pile under both rules, so it can't tell them apart.`
-        : `Yes! ${b.dataset.id} has ${h ? "horns but no wings" : "wings but no horns"}. Wherever the group puts it tells you which rule they used. More data helps you find the real rule.`;
+      const m = M[b.dataset.id], h = m.top === "horns";
+      $("pickFb").textContent = `Yes! ${b.dataset.id} has ${h ? "horns but no wings" : "wings but no horns"}. Wherever the group puts it tells you which rule they used. More data helps you find the real rule.`;
     }));
   }
 
   // ---------- Step 3: decision tree ----------
-  QUESTIONS.forEach((x, i) => { $("q2").add(new Option(x.q, i)); });
-  $("q2").value = 1;
-  $("q2").addEventListener("change", drawTree);
-  function drawTree() {
-    const q1 = QUESTIONS[$("q1").value], q2 = QUESTIONS[$("q2").value];
+  const s3 = {}; let sel3 = null, q2 = 1, lastQ1 = null;
+  function drawStep3() {
+    const i1 = +$("q1").value, q1 = QUESTIONS[i1];
+    if (lastQ1 !== i1) { Object.keys(s3).forEach(k => delete s3[k]); lastQ1 = i1; $("fb3").textContent = ""; }
     const yes = IDS.filter(id => q1.f(M[id])), no = IDS.filter(id => !q1.f(M[id]));
-    const yy = yes.filter(id => q2.f(M[id])), yn = yes.filter(id => !q2.f(M[id]));
-    const leaf = (ids, label) => `<div class="leaf"><p class="leaf-label">${label}</p><div class="thumbs">${ids.length ? ids.map(id => img(id)).join("") : "<span class='leaf-label'>None</span>"}</div></div>`;
+    const tray = yes.filter(id => !s3[id]);
+    $("trayLabel").textContent = `Monsters that answered Yes to "${q1.q}"`;
+    $("tray").classList.toggle("done", !tray.length);
+    $("tray").innerHTML = tray.length
+      ? tray.map(id => card(id, sel3)).join("")
+      : `<p class="empty">All the Yes monsters are in the tree.</p>`;
+    const leafDrop = z => `<div class="leaf" data-zone="${z}" tabindex="0" role="button" aria-label="${z === "yes" ? "Yes" : "No"} answer to question 2"><div class="zone-cards">${yes.filter(id => s3[id] === z).map(id => card(id, sel3)).join("")}</div></div>`;
+    const opts = QUESTIONS.map((x, i) => `<option value="${i}"${i === q2 ? " selected" : ""}>${x.q}</option>`).join("");
     $("tree").innerHTML = `
-      <div class="node">${q1.q}</div>
-      <div class="branches">
-        <div class="branch">
-          <span class="branch-label">Yes</span>
-          <div class="node">${q2.q}</div>
-          <div class="sub-branches">
-            <div><span class="branch-label">Yes</span>${leaf(yy, yy.length + " monsters")}</div>
-            <div><span class="branch-label">No</span>${leaf(yn, yn.length + " monsters")}</div>
-          </div>
-        </div>
-        <div class="branch">
-          <span class="branch-label">No</span>
-          ${leaf(no, no.length + " monsters")}
-        </div>
-      </div>`;
-    say(`${q1.q} Yes: ${yes.length}. Then ${q2.q} Yes: ${yy.length}, No: ${yn.length}. First question No: ${no.length}.`);
+      <ul><li>
+        <div class="q"><span class="q-label">Question 1 · from step 1</span><span class="q-text">${q1.q}</span></div>
+        <ul>
+          <li><span class="ans">Yes</span>
+            <div class="q"><label class="q-label" for="q2">Question 2 · your pick</label><select id="q2">${opts}</select></div>
+            <ul>
+              <li><span class="ans">Yes</span>${leafDrop("yes")}</li>
+              <li><span class="ans">No</span>${leafDrop("no")}</li>
+            </ul>
+          </li>
+          <li><span class="ans">No</span>
+            <div class="leaf"><div class="thumbs">${no.map(thumb).join("") || "<span class='feedback'>None</span>"}</div></div>
+          </li>
+        </ul>
+      </li></ul>`;
+    $("q2").addEventListener("change", e => { q2 = +e.target.value; $("fb3").textContent = ""; drawStep3(); $("q2").focus(); });
   }
-
-  $("restart").addEventListener("click", () => {
-    IDS.forEach(id => delete sort[id]); found.clear();
-    $("q1").value = 0; $("q2").value = 1; $("fb1").textContent = ""; $("fb2").textContent = ""; $("pickFb").textContent = ""; $("twist").hidden = true;
-    drawGrid(); drawStep2(); go(0);
+  function place3(id, zone) {
+    if (zone === "tray") delete s3[id]; else s3[id] = zone;
+    sel3 = null; $("fb3").textContent = ""; $("fb3").className = "feedback";
+    drawStep3(); say(`Monster ${id} moved to ${zone === "tray" ? "the Yes tray" : zone.toUpperCase() + " for question 2"}.`);
+  }
+  dnd($("panel2"), place3, () => sel3, id => { sel3 = id; drawStep3(); if (id) say(`Monster ${id} selected. Choose a spot in the tree.`); });
+  $("check3").addEventListener("click", () => {
+    const q1 = QUESTIONS[$("q1").value], f = QUESTIONS[q2].f, fb = $("fb3");
+    const yes = IDS.filter(id => q1.f(M[id]));
+    const left = yes.filter(id => !s3[id]);
+    const wrong = yes.filter(id => s3[id] && (s3[id] === "yes") !== f(M[id]));
+    drawStep3(); wrong.forEach(id => document.querySelector(`#tree .mcard[data-id="${id}"]`).classList.add("wrong"));
+    if (left.length) { fb.className = "feedback warn"; fb.textContent = `${left.length} still in the tray.`; }
+    else if (wrong.length) { fb.className = "feedback warn"; fb.textContent = `Take another look at ${wrong.join(", ")}.`; }
+    else { fb.className = "feedback good"; fb.textContent = "That's a decision tree: each answer sends a monster down a different branch."; }
   });
 
-  drawGrid(); drawStep2();
+  $("restart").addEventListener("click", () => {
+    [s1, s3].forEach(s => Object.keys(s).forEach(k => delete s[k])); found.clear();
+    sel1 = sel3 = null; q2 = 1; lastQ1 = null; $("q1").value = 0;
+    ["fb1", "fb2", "fb3", "pickFb"].forEach(id => $(id).textContent = ""); $("twist").hidden = true;
+    drawStep1(); drawStep2(); go(0);
+  });
+
+  drawStep1(); drawStep2();
 </script>
 </body>
 </html>
